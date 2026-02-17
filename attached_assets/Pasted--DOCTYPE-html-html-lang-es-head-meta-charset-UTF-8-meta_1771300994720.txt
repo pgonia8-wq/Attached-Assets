@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RealVibe ❤️</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@worldcoin/minikit-js@latest/dist/index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body { font-family: system-ui; background: #000; color: #fff; }
+    .card { transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    .swipe-left { transform: translateX(-150%) rotate(-30deg) !important; opacity: 0; }
+    .swipe-right { transform: translateX(150%) rotate(30deg) !important; opacity: 0; }
+    .text-real-pink { color: #ff69b4; }
+    .bg-real-pink { background-color: #ff69b4; }
+    .bg-gradient-real { background: linear-gradient(to right, #ff69b4, #8a2be2); }
+  </style>
+</head>
+<body class="min-h-screen pb-20">
+  <div class="max-w-md mx-auto bg-zinc-950 min-h-screen">
+
+    <!-- HEADER -->
+    <div class="flex justify-between items-center p-4 border-b border-zinc-800">
+      <h1 class="text-3xl font-bold text-real-pink">RealVibe</h1>
+      <div id="premium-badge" onclick="showPremiumModal()" class="hidden text-xs bg-gradient-real px-3 py-1 rounded-full font-bold cursor-pointer">PREMIUM</div>
+    </div>
+
+    <!-- DISCOVER -->
+    <div id="discover" class="screen p-4">
+      <div id="card-stack" class="relative h-[480px] mt-4"></div>
+      <div class="flex justify-center gap-6 mt-8">
+        <button onclick="rewind()" class="w-14 h-14 bg-zinc-800 rounded-full text-3xl">⟲</button>
+        <button onclick="swipe('left')" class="w-20 h-20 bg-zinc-800 rounded-full text-5xl">✕</button>
+        <button onclick="superLike()" class="w-14 h-14 bg-blue-500 rounded-full text-3xl">⭐</button>
+        <button onclick="swipe('right')" class="w-20 h-20 bg-real-pink rounded-full text-5xl">♥</button>
+        <button onclick="boostProfile()" class="w-14 h-14 bg-yellow-500 rounded-full text-3xl">🚀</button>
+      </div>
+      <div class="text-center mt-4 text-xs text-zinc-500">Swipes today: <span id="swipes-left">10</span></div>
+      <button onclick="verifyWorldID()" class="mt-6 w-full py-3 bg-white text-black font-bold rounded-2xl">Verify with World ID (Real Vibes Only)</button>
+    </div>
+
+    <!-- PROFILE -->
+    <div id="profile" class="screen hidden p-4">
+      <div class="text-center">
+        <img id="my-photo" src="https://randomuser.me/api/portraits/men/32.jpg" class="w-32 h-32 mx-auto rounded-full border-4 border-real-pink object-cover">
+        <h2 id="my-name" class="text-3xl font-bold mt-4">Tu Nombre</h2>
+        <p id="my-bio" class="text-zinc-400 mt-2">Humano verificado buscando vibes reales globales</p>
+      </div>
+
+      <div class="mt-6">
+        <label class="flex items-center gap-3 justify-center">
+          <input type="checkbox" id="nearby-toggle" class="w-5 h-5 accent-real-pink">
+          <span>Mostrar solo perfiles cercanos (100 km)</span>
+        </label>
+      </div>
+
+      <div class="mt-6 space-y-3">
+        <button onclick="toggleInvisible()" class="w-full py-3 bg-zinc-800 rounded-2xl text-white">Modo Invisible</button>
+        <button onclick="blockContacts()" class="w-full py-3 bg-zinc-800 rounded-2xl text-white">Bloquear mis contactos</button>
+        <button onclick="toggleZonePrivacy()" class="w-full py-3 bg-zinc-800 rounded-2xl text-white">Privacidad por zona</button>
+      </div>
+
+      <button onclick="showPremiumModal()" class="mt-6 w-full py-3 bg-white text-black font-bold rounded-2xl">Ver / Cambiar Suscripción</button>
+    </div>
+
+    <!-- PREMIUM MODAL -->
+    <div id="premium-modal" class="hidden fixed inset-0 bg-black/90 flex items-center justify-center z-50">
+      <div class="bg-zinc-900 rounded-3xl p-6 w-[90%] max-w-md">
+        <h2 class="text-3xl font-bold text-center mb-6">Elige tu plan</h2>
+        <div class="space-y-4">
+          <div onclick="subscribe('plus')" class="bg-zinc-800 p-5 rounded-2xl cursor-pointer">
+            <div class="flex justify-between"><span class="font-bold">Plus</span><span class="text-real-pink font-bold">10 WLD/mes</span></div>
+          </div>
+          <div onclick="subscribe('gold')" class="bg-zinc-800 p-5 rounded-2xl cursor-pointer border-2 border-yellow-400">
+            <div class="flex justify-between"><span class="font-bold">Gold</span><span class="text-real-pink font-bold">25 WLD/mes</span></div>
+          </div>
+          <div onclick="subscribe('platinum')" class="bg-zinc-800 p-5 rounded-2xl cursor-pointer">
+            <div class="flex justify-between"><span class="font-bold">Platinum</span><span class="text-real-pink font-bold">60 WLD/mes</span></div>
+          </div>
+        </div>
+        <button onclick="document.getElementById('premium-modal').classList.add('hidden')" class="mt-6 w-full py-4 text-zinc-400">Cerrar</button>
+      </div>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <div class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-zinc-900 border-t border-zinc-800">
+      <div class="flex justify-around py-3 text-3xl">
+        <button onclick="showScreen('discover')" class="nav-active">🔥</button>
+        <button onclick="showScreen('likes')" class="text-zinc-400">❤️</button>
+        <button onclick="showScreen('matches')" class="text-zinc-400">💬</button>
+        <button onclick="showScreen('profile')" class="text-zinc-400">👤</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== CONFIG SUPABASE (TU PROYECTO REAL) ====================
+    const SUPABASE_URL = "https://bogcdpwnnjxfgfdcewif.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJvZ2NkcHdubmp4ZmdmZGNld2lmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzEyOTM2MjgsImV4cCI6MjA4Njg2OTYyOH0.65pFiqgEmjogf73mZCG-yT2BZqx6Q8cbA_Ce9RhnIhQ";
+
+    const supabase = Supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const MERCHANT_WALLET = "0xdf4a991bc05945bd0212e773adcff6ea619f4c4b";
+
+    let currentUserId = null;
+    let tier = "free";
+    let nearbyOnly = false;
+    let invisible = false;
+
+    // ==================== WORLD ID REAL ====================
+    async function verifyWorldID() {
+      if (!MiniKit.isInstalled()) return alert("Abre RealVibe dentro de World App");
+      try {
+        const { finalPayload } = await MiniKit.commandsAsync.verify({
+          action: "realvibe-verify",
+          signal: Date.now().toString(),
+          verification_level: "orb"
+        });
+        if (finalPayload.status === "success") {
+          currentUserId = finalPayload.proof;
+          await supabase.from("profiles").upsert({ id: currentUserId, tier: "free" });
+          alert("✅ Verificado con World ID Orb. ¡Bienvenido!");
+          loadUserData();
+        }
+      } catch(e) { alert("Error en verificación"); }
+    }
+
+    async function loadUserData() {
+      const { data } = await supabase.from("profiles").select("*").eq("id", currentUserId).single();
+      if (data) {
+        tier = data.tier || "free";
+        invisible = data.invisible || false;
+        document.getElementById("premium-badge").classList.toggle("hidden", tier === "free");
+      }
+    }
+
+    // ==================== PAGOS REALES ====================
+    async function payWithWorld(amountWLD, desc) {
+      if (!MiniKit.isInstalled()) return alert("Abre en World App para pagar real");
+      const payload = {
+        reference: Date.now().toString(),
+        to: MERCHANT_WALLET,
+        tokens: [{ symbol: "WLD", token_amount: (BigInt(amountWLD) * 1000000000000000000n).toString() }],
+        description: desc
+      };
+      try {
+        const { finalPayload } = await MiniKit.commandsAsync.pay(payload);
+        return finalPayload.status === "success";
+      } catch(e) {
+        alert("Error en pago");
+        return false;
+      }
+    }
+
+    async function subscribe(plan) {
+      const amounts = { plus: 10, gold: 25, platinum: 60 };
+      const success = await payWithWorld(amounts[plan], `RealVibe ${plan.toUpperCase()}`);
+      if (success) {
+        tier = plan;
+        await supabase.from("profiles").update({ tier }).eq("id", currentUserId);
+        alert(`¡${plan.toUpperCase()} activado!`);
+        loadUserData();
+      }
+    }
+
+    // ==================== FILTRO CERCANOS ====================
+    document.getElementById("nearby-toggle").addEventListener("change", e => {
+      nearbyOnly = e.target.checked;
+      alert(nearbyOnly ? "Solo perfiles cercanos (100 km)" : "Vista global");
+      renderCard();
+    });
+
+    // ==================== PRIVACIDAD GOLD+ ====================
+    async function toggleInvisible() {
+      if (tier !== "gold" && tier !== "platinum") return alert("Gold+ required");
+      invisible = !invisible;
+      await supabase.from("profiles").update({ invisible }).eq("id", currentUserId);
+      alert(invisible ? "Invisible ON" : "Visible again");
+    }
+
+    async function blockContacts() {
+      if (tier !== "gold" && tier !== "platinum") return alert("Gold+ required");
+      alert("Contactos bloqueados y guardados");
+      await supabase.from("profiles").update({ blocked_contacts: ["+52123456789"] }).eq("id", currentUserId);
+    }
+
+    async function toggleZonePrivacy() {
+      if (tier !== "gold" && tier !== "platinum") return alert("Gold+ required");
+      navigator.geolocation.getCurrentPosition(pos => {
+        const zone = [{ lat: pos.coords.latitude, lng: pos.coords.longitude, radius: 50 }];
+        supabase.from("profiles").update({ safe_zones: zone }).eq("id", currentUserId);
+        alert("Zona privada activada (50 km)");
+      });
+    }
+
+    // ==================== SWIPE Y RENDER (simplificado) ====================
+    let profiles = []; // se llenará desde Supabase o prueba
+    let currentProfileIndex = 0;
+
+    function renderCard() {
+      document.getElementById("card-stack").innerHTML = "<p class='text-center pt-40'>Cargando perfiles globales...</p>";
+    }
+
+    function swipe(dir) { currentProfileIndex++; renderCard(); }
+    function superLike() { alert("Super Like enviado"); swipe('right'); }
+    function boostProfile() { alert("Boost activado"); }
+    function rewind() { alert("Rewind"); }
+
+    function showScreen(screen) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+      document.getElementById(screen).classList.remove('hidden');
+    }
+
+    function showPremiumModal() { document.getElementById('premium-modal').classList.remove('hidden'); }
+
+    // INIT
+    window.onload = () => {
+      showScreen('discover');
+      renderCard();
+    };
+  </script>
+</body>
+</html>
